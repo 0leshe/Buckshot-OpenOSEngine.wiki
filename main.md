@@ -4,11 +4,11 @@ Hello! Lets start..
 |Name|Desc|
 |-|-|
 |**getColorFilter()**|Return current color filter.|
-|**setColorFilter(_int_ color)**|Sets current color filter.|
+|**setColorFilter(_int_ color)**|Sets color filter.|
 |**fadeIn([_int_ color, _int_ speedMult])**|Changing colorFiler for low key color to higher. Will Stop at 0xFFFFFF.|
 |**fadeOut[_int_ color, _int_ speedMult])**|Changing colorFiler for hight key color to lower. Will Stop at color box color.|
 |**debugPrint(_string_ toPrint, [_int_ sleepDuration])**|Stops runtime and priting debug info.|
-|**getID**|Getting random ID that required by several functions.|
+|**getID()**|Getting random ID that required by several functions.|
 |**read(_string_ path)**|Returns readed data from file.|
 |**write(_string_ path, string: data)**|Writing data to file.|
 |**busyLoop(_float_ duration)**|Use this istead of os.sleep when you need 0.03 sleep.|
@@ -16,7 +16,7 @@ Hello! Lets start..
 |**text(_int_ x, _int_ y, _int_ color, _string_ text)**|Creates text, return ID of UI object.|
 |**panel(_int_ x, _int_ y, _int_ width, _int_ height, _int_ color)**|Creates panel, return ID of UI object.|
 |**waitTillET(_int_ ET_ID, _function_ method)**|Executes function when ExecuteEveryTime script ends.|
-|**removeFromET()**|Removes ET script. Will execute one more time before deleting.|
+|**removeFromET(_int_ ET_ID)**|Removes ET script. Will execute one more time before deleting.|
 |**tick()**|Game tick. Update UI and execute ET scripts.|
 |**playSound(_string_ name, [_bool_ fadeIn])**|Starting playng sound. 1 at time|
 |**stopSounds()**|Stops all sounds.|
@@ -54,4 +54,51 @@ end
 ```
 Table that we get:
 `{beer = true, drink = function}`
-When we change public parameter, inner functions will get it. Very cool, right?)
+When we change public parameter, inner functions will get it. 
+
+First script "/Manager.lua":
+```
+data = "Hello зек!"
+function updateData()
+  debugPrint(data)
+end
+updateData()
+```
+Second "/NoName.lua":
+```
+function jail()
+  scripts["Manager"].data = "Hello я!"
+  scripts["Manager"].updateData()
+end
+```
+Return:
+```
+>> Hello зек!
+>> Hello я!
+```
+Very cool, right?)
+
+## Thread functions
+`callEverytime` table.
+```
+local ID = getID()
+local i = 1
+callEverytime[ID] = function()
+  i = i + 1
+  if i > 200 then
+    removeFromET(ID)
+  end
+  debugPrint(i,0.025)
+end
+```
+Returns:
+```
+>> 1
+>> 2
+>> 3
+...
+>> 199
+>> 200
+>> 201
+```
+Will executing while app running. Maybe at future will bind it to event.timer. Idk.
